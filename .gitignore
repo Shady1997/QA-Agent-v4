@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+app/rag/vectorstore/
+app/outputs/
+app/markdown/*.md
+.idea/
+.vscode/
+
+# v6 — conversation memory & durable checkpoints (regenerated at runtime)
+app/memory/*.db
+app/memory/*.sqlite3
+# v6.1 — observability output
+app/outputs/metrics.jsonl

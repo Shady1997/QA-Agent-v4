@@ -1,0 +1,58 @@
+## Core orchestration
+langgraph>=0.2.50
+langgraph-checkpoint-sqlite>=1.0.0
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-community>=0.3.0
+langchain-text-splitters>=0.3.0
+langchain-ollama>=0.2.0
+langchain-chroma>=0.1.4
+
+## Local LLM
+ollama>=0.4.0
+
+## Vector store + retrieval
+chromadb>=0.5.0
+rank-bm25>=0.2.2
+sentence-transformers>=3.0.0
+tiktoken>=0.7.0
+
+## Document conversion
+python-docx>=1.1.0
+pymupdf>=1.24.0
+beautifulsoup4>=4.12.0
+html2text>=2024.2.26
+markdownify>=0.13.0
+markdown>=3.6
+unstructured>=0.15.0
+
+## Jira / Xray
+jira>=3.8.0
+atlassian-python-api>=3.41.0
+requests>=2.32.0
+
+## v4 — execution layer
+playwright>=1.45.0
+httpx>=0.27.0
+pillow>=10.0.0
+
+## Config + prompt templates
+python-dotenv>=1.0.0
+pydantic>=2.8.0
+typing-extensions>=4.12.0
+pyyaml>=6.0
+
+## Output
+pandas>=2.2.0
+numpy>=1.26.0
+openpyxl>=3.1.0
+tabulate>=0.9.0
+jinja2>=3.1.0
+
+## Logging
+tqdm>=4.66.0
+rich>=13.7.0
+colorama>=0.4.6
+
+## Dev / testing
+pytest>=8.0.0

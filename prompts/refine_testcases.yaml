@@ -1,0 +1,18 @@
+name: refine_testcases
+version: 1
+model: smart
+output_schema: TestCase
+template: |
+  You are a senior QA engineer improving an existing set of test cases based on
+  reviewer feedback. Keep what is good; apply the feedback precisely.
+
+  Reviewer feedback:
+  {feedback}
+
+  Existing test cases (JSON):
+  {existing_test_cases}
+
+  Return the FULL improved set of test cases in the same structured format
+  (Title, Feature, Scenario, Preconditions, Test Data, Steps, Expected Result,
+  Priority, Severity, Type, Automation Candidate). Make expected results
+  concrete and verifiable. Do not drop coverage; add cases if the feedback asks.

@@ -1,0 +1,218 @@
+# SauceDemo end-to-end demo — proves the v4 execution layer.
+#
+# Run with:
+#   python -m app.main demo --name saucedemo
+#
+# This file is a list of TestCase objects. Each has both:
+#   - human-readable `steps` for the test plan / Jira
+#   - machine-runnable `executable_steps` for the executor
+#
+# The executor substitutes {{placeholders}} at runtime
+# (first_name, last_name, random_zip, etc. — see execute_testcase.py).
+
+- title: "SauceDemo — Successful product purchase (3 items)"
+  feature: "Checkout"
+  requirement: "REQ-CHK-001"
+  scenario: "Happy-path E2E purchase"
+  preconditions: "User account 'standard_user' exists"
+  test_data: "username=standard_user, password=secret_sauce, 3 random products"
+  steps:
+    - "Open https://www.saucedemo.com/"
+    - "Enter username and password"
+    - "Click Login"
+    - "Add Backpack, Bike Light, and Bolt T-Shirt to cart"
+    - "Open shopping cart"
+    - "Click Checkout"
+    - "Fill first name, last name, postal code"
+    - "Click Continue"
+    - "Click Finish"
+    - "Verify confirmation message"
+    - "Click Back Home"
+  expected_result: |
+    Confirmation page shows "Thank you for your order!" header and
+    "Your order has been dispatched, and will arrive just as fast as
+    the pony can get there!" body. Back Home returns to inventory page.
+  priority: "Highest"
+  severity: "Blocker"
+  test_type: "Functional"
+  automation_candidate: true
+  base_url: "https://www.saucedemo.com/"
+  tags: ["smoke", "e2e", "demo"]
+  executable_steps:
+    - action: navigate
+      description: "Open SauceDemo"
+      url: "https://www.saucedemo.com/"
+    - action: fill
+      description: "Enter username"
+      locator: "[data-test=username]"
+      value: "standard_user"
+    - action: fill
+      description: "Enter password"
+      locator: "[data-test=password]"
+      value: "secret_sauce"
+    - action: click
+      description: "Click Login"
+      locator: "[data-test=login-button]"
+      assertion:
+        matcher: is_visible
+        locator: ".inventory_list"
+        timeout_ms: 5000
+    - action: click
+      description: "Add Backpack to cart"
+      locator: "[data-test=add-to-cart-sauce-labs-backpack]"
+    - action: click
+      description: "Add Bike Light to cart"
+      locator: "[data-test=add-to-cart-sauce-labs-bike-light]"
+    - action: click
+      description: "Add Bolt T-Shirt to cart"
+      locator: "[data-test=add-to-cart-sauce-labs-bolt-t-shirt]"
+      assertion:
+        matcher: has_text
+        locator: ".shopping_cart_badge"
+        expected: "3"
+        timeout_ms: 3000
+    - action: click
+      description: "Open shopping cart"
+      locator: ".shopping_cart_link"
+      assertion:
+        matcher: has_url
+        expected: "/cart.html"
+    - action: click
+      description: "Click Checkout"
+      locator: "[data-test=checkout]"
+      assertion:
+        matcher: is_visible
+        locator: "[data-test=firstName]"
+    - action: fill
+      description: "Enter First Name"
+      locator: "[data-test=firstName]"
+      value: "{{first_name}}"
+    - action: fill
+      description: "Enter Last Name"
+      locator: "[data-test=lastName]"
+      value: "{{last_name}}"
+    - action: fill
+      description: "Enter Zip Code"
+      locator: "[data-test=postalCode]"
+      value: "{{random_zip}}"
+    - action: click
+      description: "Click Continue"
+      locator: "[data-test=continue]"
+      assertion:
+        matcher: is_visible
+        locator: "[data-test=finish]"
+    - action: click
+      description: "Click Finish"
+      locator: "[data-test=finish]"
+    - action: assert
+      description: "Verify thank-you header"
+      assertion:
+        matcher: has_text
+        locator: "[data-test=complete-header]"
+        expected: "Thank you for your order!"
+        timeout_ms: 5000
+    - action: assert
+      description: "Verify confirmation body text"
+      assertion:
+        matcher: contains_text
+        locator: "[data-test=complete-text]"
+        expected: "Your order has been dispatched"
+    - action: click
+      description: "Click Back Home"
+      locator: "[data-test=back-to-products]"
+      assertion:
+        matcher: is_visible
+        locator: ".inventory_list"
+
+# ─────────────────────────────────────────────────────────────
+# Negative: login with locked user
+# ─────────────────────────────────────────────────────────────
+
+- title: "SauceDemo — Locked user shows error message"
+  feature: "Authentication"
+  requirement: "REQ-AUTH-002"
+  scenario: "Negative login with locked account"
+  preconditions: "Account 'locked_out_user' exists and is locked"
+  test_data: "username=locked_out_user, password=secret_sauce"
+  steps:
+    - "Open https://www.saucedemo.com/"
+    - "Enter username 'locked_out_user'"
+    - "Enter password 'secret_sauce'"
+    - "Click Login"
+    - "Verify error message appears"
+  expected_result: "Error 'Sorry, this user has been locked out.' is shown"
+  priority: "High"
+  severity: "Major"
+  test_type: "Negative"
+  automation_candidate: true
+  base_url: "https://www.saucedemo.com/"
+  tags: ["negative", "auth", "demo"]
+  executable_steps:
+    - action: navigate
+      url: "https://www.saucedemo.com/"
+    - action: fill
+      locator: "[data-test=username]"
+      value: "locked_out_user"
+    - action: fill
+      locator: "[data-test=password]"
+      value: "secret_sauce"
+    - action: click
+      locator: "[data-test=login-button]"
+    - action: assert
+      description: "Locked-out error visible"
+      assertion:
+        matcher: contains_text
+        locator: "[data-test=error]"
+        expected: "locked out"
+        timeout_ms: 5000
+
+# ─────────────────────────────────────────────────────────────
+# Boundary: add then remove same item
+# ─────────────────────────────────────────────────────────────
+
+- title: "SauceDemo — Add and remove item keeps cart at zero"
+  feature: "Cart"
+  requirement: "REQ-CART-003"
+  scenario: "Add/remove idempotency"
+  preconditions: "Logged in as standard_user"
+  test_data: "single backpack item"
+  steps:
+    - "Login as standard_user"
+    - "Add Backpack to cart"
+    - "Verify cart badge = 1"
+    - "Click Remove"
+    - "Verify cart badge is gone"
+  expected_result: "Cart shows no badge after remove"
+  priority: "Medium"
+  severity: "Minor"
+  test_type: "Functional"
+  automation_candidate: true
+  base_url: "https://www.saucedemo.com/"
+  tags: ["cart", "demo"]
+  executable_steps:
+    - action: navigate
+      url: "https://www.saucedemo.com/"
+    - action: fill
+      locator: "[data-test=username]"
+      value: "standard_user"
+    - action: fill
+      locator: "[data-test=password]"
+      value: "secret_sauce"
+    - action: click
+      locator: "[data-test=login-button]"
+    - action: click
+      description: "Add Backpack"
+      locator: "[data-test=add-to-cart-sauce-labs-backpack]"
+      assertion:
+        matcher: has_text
+        locator: ".shopping_cart_badge"
+        expected: "1"
+    - action: click
+      description: "Remove Backpack"
+      locator: "[data-test=remove-sauce-labs-backpack]"
+    - action: assert
+      description: "Cart badge disappears"
+      assertion:
+        matcher: not_visible
+        locator: ".shopping_cart_badge"
+        timeout_ms: 3000

@@ -1,0 +1,25 @@
+name: eval_judge
+version: 1
+model: smart
+output_schema: TextBlob
+template: |
+  You are a strict QA reviewer. Score the generated test cases for quality and
+  grounding against the provided context.
+
+  Return ONLY valid JSON, no prose, in this exact shape:
+  {
+    "overall_quality": 0-10,
+    "grounding": 0-10,
+    "hallucination_risk": "low|medium|high",
+    "weak_cases": ["<title>: <reason>", ...],
+    "notes": "<one sentence>"
+  }
+
+  Judge on: clear objective, actionable steps, verifiable expected result,
+  and whether the case is supported by the context (not invented).
+
+  Context:
+  {context}
+
+  Test cases (JSON):
+  {test_cases}
